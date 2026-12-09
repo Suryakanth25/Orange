@@ -1,0 +1,71 @@
+PRACTICAL 12 – OLAP OPERATIONS
+Complete MySQL Script
+
+-- 1. CREATE DATABASE
+CREATE DATABASE OLAPDB;
+USE OLAPDB;
+
+-- 2. CREATE TABLE
+CREATE TABLE OLAP_Sales (
+    Sale_ID INT PRIMARY KEY,
+    Sales_Year INT,
+    Sales_Month VARCHAR(20),
+    Region VARCHAR(30),
+    Product_Name VARCHAR(50),
+    Sales_Amount DECIMAL(10,2)
+);
+
+-- 3. INSERT SAMPLE RECORDS
+INSERT INTO OLAP_Sales VALUES
+(1, 2024, 'January', 'South', 'Laptop', 50000),
+(2, 2024, 'February', 'North', 'Mobile', 30000),
+(3, 2024, 'March', 'South', 'Mobile', 20000),
+(4, 2024, 'April', 'North', 'Laptop', 40000),
+(5, 2025, 'January', 'South', 'Laptop', 60000),
+(6, 2025, 'February', 'North', 'Mobile', 35000),
+(7, 2025, 'March', 'South', 'Mobile', 25000),
+(8, 2025, 'April', 'North', 'Laptop', 45000);
+
+-- DISPLAY ALL RECORDS
+SELECT * FROM OLAP_Sales;
+
+
+-- 4. ROLL-UP (YEARLY SALES)
+SELECT Sales_Year,
+SUM(Sales_Amount) AS Total_Sales
+FROM OLAP_Sales
+GROUP BY Sales_Year;
+
+
+-- 5. DRILL-DOWN (MONTHLY SALES)
+SELECT Sales_Year, Sales_Month,
+SUM(Sales_Amount) AS Total_Sales
+FROM OLAP_Sales
+GROUP BY Sales_Year, Sales_Month
+ORDER BY Sales_Year,
+FIELD(Sales_Month,
+'January','February','March','April');
+
+
+-- 6. SLICE (SELECT ONE YEAR)
+SELECT *
+FROM OLAP_Sales
+WHERE Sales_Year = 2024;
+
+
+-- 7. DICE (SELECT MULTIPLE CONDITIONS)
+SELECT *
+FROM OLAP_Sales
+WHERE Sales_Year IN (2024, 2025)
+AND Region = 'South'
+AND Product_Name IN ('Laptop', 'Mobile');
+
+
+-- 8. PIVOT (REGIONS AS ROWS, YEARS AS COLUMNS)
+SELECT Region,
+SUM(CASE WHEN Sales_Year = 2024
+THEN Sales_Amount ELSE 0 END) AS Year_2024,
+SUM(CASE WHEN Sales_Year = 2025
+THEN Sales_Amount ELSE 0 END) AS Year_2025
+FROM OLAP_Sales
+GROUP BY Region;
