@@ -1,0 +1,51 @@
+CREATE TABLE Dim_Product (
+  Product_ID INT PRIMARY KEY, Product_Name VARCHAR(50), Category VARCHAR(40)
+);
+
+CREATE TABLE Dim_Time (
+  Time_ID INT PRIMARY KEY, Record_Date DATE, Month_Name VARCHAR(20), Year_No
+  INT
+);
+
+CREATE TABLE Dim_Store (
+  Store_ID INT PRIMARY KEY, Store_Name VARCHAR(50), City VARCHAR(40)
+);
+
+CREATE TABLE Dim_Customer (
+  Customer_ID INT PRIMARY KEY, Customer_Name VARCHAR(50)
+);
+
+CREATE TABLE Fact_Sales (
+  Sales_ID INT PRIMARY KEY, Product_ID INT, Time_ID INT, Store_ID INT,
+  Customer_ID INT, Quantity_Sold INT, Sales_Amount DECIMAL(10,2),
+  FOREIGN KEY (Product_ID) REFERENCES Dim_Product(Product_ID),
+  FOREIGN KEY (Time_ID) REFERENCES Dim_Time(Time_ID),
+  FOREIGN KEY (Store_ID) REFERENCES Dim_Store(Store_ID),
+  FOREIGN KEY (Customer_ID) REFERENCES Dim_Customer(Customer_ID)
+);
+
+CREATE TABLE Fact_Inventory (
+  Inventory_ID INT PRIMARY KEY, Product_ID INT, Time_ID INT, Store_ID INT,
+  Stock_Quantity INT,
+  FOREIGN KEY (Product_ID) REFERENCES Dim_Product(Product_ID),
+  FOREIGN KEY (Time_ID) REFERENCES Dim_Time(Time_ID),
+  FOREIGN KEY (Store_ID) REFERENCES Dim_Store(Store_ID)
+);
+
+INSERT INTO Dim_Product VALUES (1,'Laptop','Electronics'),(2,'Mobile','Electronics');
+INSERT INTO Dim_Time VALUES (1,'2026-01-10','January',2026),(2,'2026-02-15','February',2026);
+INSERT INTO Dim_Store VALUES (1,'Chennai Main Store','Chennai'),(2,'Madurai Branch','Madurai');
+INSERT INTO Dim_Customer VALUES (101,'Arun'),(102,'Banu');
+INSERT INTO Fact_Sales VALUES (1001,1,1,1,101,2,100000.00),(1002,2,2,2,102,3,60000.00);
+INSERT INTO Fact_Inventory VALUES (501,1,1,1,25),(502,2,2,2,40);
+
+SELECT p.Product_Name, st.Store_Name, t.Month_Name,
+       s.Quantity_Sold, i.Stock_Quantity
+FROM Fact_Sales s
+JOIN Fact_Inventory i ON  s.Product_ID = i.Product_ID
+                      AND s.Store_ID   = i.Store_ID
+                      AND s.Time_ID    = i.Time_ID
+JOIN Dim_Product p  ON s.Product_ID = p.Product_ID
+JOIN Dim_Store   st ON s.Store_ID   = st.Store_ID
+JOIN Dim_Time    t  ON s.Time_ID    = t.Time_ID
+ORDER BY p.Product_Name;

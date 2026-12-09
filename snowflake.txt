@@ -1,0 +1,49 @@
+CREATE TABLE Dim_Category (
+  Category_ID INT PRIMARY KEY, Category_Name VARCHAR(40)
+);
+
+CREATE TABLE Dim_Product (
+  Product_ID INT PRIMARY KEY, Product_Name VARCHAR(50), Brand VARCHAR(40),
+  Category_ID INT,
+  FOREIGN KEY (Category_ID) REFERENCES Dim_Category(Category_ID)
+);
+
+CREATE TABLE Dim_City (
+  City_ID INT PRIMARY KEY, City_Name VARCHAR(40), State_Name VARCHAR(40)
+);
+
+CREATE TABLE Dim_Customer (
+  Customer_ID INT PRIMARY KEY, Customer_Name VARCHAR(50), City_ID INT,
+  FOREIGN KEY (City_ID) REFERENCES Dim_City(City_ID)
+);
+
+CREATE TABLE Dim_Time (
+  Time_ID INT PRIMARY KEY, Sales_Date DATE, Month_Name VARCHAR(20), Year_No
+  INT
+);
+
+CREATE TABLE Fact_Sales (
+  Sales_ID INT PRIMARY KEY, Product_ID INT, Customer_ID INT, Time_ID INT,
+  Quantity INT, Sales_Amount DECIMAL(10,2),
+  FOREIGN KEY (Product_ID) REFERENCES Dim_Product(Product_ID),
+  FOREIGN KEY (Customer_ID) REFERENCES Dim_Customer(Customer_ID),
+  FOREIGN KEY (Time_ID) REFERENCES Dim_Time(Time_ID)
+);
+
+INSERT INTO Dim_Category VALUES (10,'Electronics'),(20,'Furniture');
+INSERT INTO Dim_Product VALUES (1,'Laptop','Dell',10),(2,'Chair','Nilkamal',20);
+INSERT INTO Dim_City VALUES (1,'Chennai','Tamil Nadu'),(2,'Bengaluru','Karnataka');
+INSERT INTO Dim_Customer VALUES (101,'Arun',1),(102,'Banu',2);
+INSERT INTO Dim_Time VALUES (1,'2026-01-10','January',2026),(2,'2026-02-15','February',2026);
+INSERT INTO Fact_Sales VALUES (1001,1,101,1,2,100000.00),(1002,2,102,2,4,20000.00);
+
+SELECT f.Sales_ID, p.Product_Name, cat.Category_Name,
+       c.Customer_Name, ci.City_Name, t.Sales_Date,
+       f.Quantity, f.Sales_Amount
+FROM Fact_Sales f
+JOIN Dim_Product  p   ON f.Product_ID  = p.Product_ID
+JOIN Dim_Category cat ON p.Category_ID = cat.Category_ID
+JOIN Dim_Customer c   ON f.Customer_ID = c.Customer_ID
+JOIN Dim_City     ci  ON c.City_ID     = ci.City_ID
+JOIN Dim_Time     t   ON f.Time_ID     = t.Time_ID
+ORDER BY f.Sales_ID;
